@@ -30,13 +30,13 @@ func LimitsDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"usage": schema.StringAttribute{
 							Computed:            true,
-							Description:         "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
-							MarkdownDescription: "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
+							Description:         "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
+							MarkdownDescription: "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
 						},
 						"value": schema.StringAttribute{
 							Computed:            true,
-							Description:         "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). `null` means unlimited.",
-							MarkdownDescription: "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). `null` means unlimited.",
+							Description:         "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). `null` means unlimited.",
+							MarkdownDescription: "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). `null` means unlimited.",
 						},
 					},
 				},
