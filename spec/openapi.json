@@ -287,7 +287,8 @@
             "type": "string"
           },
           "image": {
-            "$ref": "#/components/schemas/ResourcePathOrId_ImageId"
+            "$ref": "#/components/schemas/VersionedImageRef",
+            "description": "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`)."
           },
           "name": {
             "oneOf": [
@@ -761,6 +762,17 @@
               "created_at": {
                 "$ref": "#/components/schemas/UnixEpoch"
               },
+              "deprecated_at": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnixEpoch",
+                    "description": "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin."
+                  }
+                ]
+              },
               "object": {
                 "const": "image",
                 "default": "image",
@@ -778,12 +790,18 @@
               },
               "upload_status": {
                 "$ref": "#/components/schemas/ImageUploadStatus"
+              },
+              "version": {
+                "description": "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
+                "format": "int32",
+                "type": "integer"
               }
             },
             "required": [
               "object",
               "upload_status",
-              "created_at"
+              "created_at",
+              "version"
             ],
             "type": "object"
           }
@@ -884,11 +902,17 @@
               },
               "upload_status": {
                 "$ref": "#/components/schemas/ImageUploadStatus"
+              },
+              "version": {
+                "description": "Version assigned to this upload. Each upload to the same name gets the next version number.",
+                "format": "int32",
+                "type": "integer"
               }
             },
             "required": [
               "object",
               "upload_status",
+              "version",
               "created_at"
             ],
             "type": "object"
@@ -903,6 +927,7 @@
           "failed",
           "revoked"
         ],
+        "example": "completed",
         "type": "string"
       },
       "ImagesCursor": {
@@ -1591,6 +1616,44 @@
           }
         ]
       },
+      "InstanceTemplateImage": {
+        "description": "The image an instance template uses, with its current state.",
+        "properties": {
+          "deprecated_at": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnixEpoch",
+                "description": "Time this version was deprecated."
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/ImageId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "upload_status": {
+            "$ref": "#/components/schemas/ImageUploadStatus",
+            "description": "The upload status of this image."
+          },
+          "version": {
+            "description": "Version of this image.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "upload_status",
+          "version"
+        ],
+        "type": "object"
+      },
       "InstanceTemplateInclude": {
         "const": "cloud_init_user_data",
         "default": "cloud_init_user_data",
@@ -1633,7 +1696,7 @@
                 ]
               },
               "image": {
-                "$ref": "#/components/schemas/ImageSummaryPreview",
+                "$ref": "#/components/schemas/InstanceTemplateImage",
                 "description": "Machine image to use when starting instances with this template."
               },
               "infiniband_partition": {
@@ -2891,6 +2954,12 @@
                 },
                 "type": "array"
               },
+              "_preview_preemption_notice_seconds": {
+                "description": "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers, counted from when it is listed.",
+                "format": "u-int32",
+                "minimum": 0,
+                "type": "integer"
+              },
               "_preview_procurements": {
                 "description": "Active procurements targeting this pool.",
                 "items": {
@@ -2927,7 +2996,8 @@
             "required": [
               "object",
               "allocation_schedule",
-              "created_at"
+              "created_at",
+              "_preview_preemption_notice_seconds"
             ],
             "type": "object"
           }
@@ -3112,8 +3182,8 @@
             "type": "string"
           },
           "image": {
-            "$ref": "#/components/schemas/ResourcePathOrId_ImageId",
-            "description": "Image to launch the replacement instance from."
+            "$ref": "#/components/schemas/VersionedImageRef",
+            "description": "Image to launch the replacement instance from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`)."
           },
           "name": {
             "oneOf": [
@@ -3926,6 +3996,10 @@
         "pattern": "^usrc_[A-Za-z0-9_-]+$",
         "type": "string"
       },
+      "VersionedImageRef": {
+        "description": "Image ID or resource path. A resource path can end in an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@v2). Without the suffix, a path uses the latest active version of the name.",
+        "type": "string"
+      },
       "WorkspaceId": {
         "examples": [
           "wksp_k3R-nX9vLm7Qp2Yw5Jd8F"
@@ -4394,7 +4468,7 @@
         "type": "object"
       },
       "v2.Limit": {
-        "description": "A ceiling on what your account can commit to or hold. Limits with the same `name` apply together: an account-wide row caps the total, and a row narrowed to one SKU caps that SKU within the total. Limits named `max_*` cap how many of a resource you hold at once, such as `max_instances`, and are always account-wide.",
+        "description": "A ceiling on what your account can commit to or hold. Limits with the same `name` apply together: an account-wide row caps the total, and a row narrowed to one SKU caps that SKU within the total. Limits named `max_*` cap how many of a resource you hold at once, such as `max_instances`, and are always account-wide. Limits named `*_per_instance` apply to each of your instances on its own, such as how much console output it stores, and report no usage.",
         "properties": {
           "name": {
             "description": "Which limit this is. The name determines the unit of `value` and `usage`.",
@@ -4416,14 +4490,14 @@
             "description": "Where this limit applies. `{}` means it applies account-wide; `{\"sku\": \"sku_...\"}` means orders on that one SKU."
           },
           "usage": {
-            "description": "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
+            "description": "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
             "type": [
               "string",
               "null"
             ]
           },
           "value": {
-            "description": "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). `null` means unlimited.",
+            "description": "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). `null` means unlimited.",
             "type": [
               "string",
               "null"
@@ -4975,6 +5049,15 @@
       "v2.PatchPoolRequest": {
         "description": "Update a pool. Omitted fields are left unchanged.",
         "properties": {
+          "_preview_preemption_notice_seconds": {
+            "description": "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers after it is listed, up to 1 hour. Omit to leave it unchanged.",
+            "format": "u-int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "name": {
             "oneOf": [
               {
@@ -8057,6 +8140,15 @@
             "style": "form"
           },
           {
+            "description": "Return every version of every image name. By default, the list returns one entry per name: its latest active version. A name in your workspaces with no active version shows its highest version instead.",
+            "in": "query",
+            "name": "all_versions",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Maximum number of results to return (1-200, default 50).",
             "in": "query",
             "name": "limit",
@@ -8219,16 +8311,6 @@
             },
             "description": "Forbidden"
           },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConflictError"
-                }
-              }
-            },
-            "description": "Image already exists"
-          },
           "422": {
             "content": {
               "application/json": {
@@ -8371,16 +8453,12 @@
         "operationId": "fetch_image",
         "parameters": [
           {
-            "description": "Image ID or resource path",
+            "description": "Image ID or resource path. A resource path can end in an @<version> suffix.",
             "in": "path",
             "name": "id",
             "required": true,
             "schema": {
-              "description": "A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.",
-              "examples": [
-                "image_k3R-nX9vLm7Qp2Yw5Jd8F"
-              ],
-              "pattern": "(image_[0-9a-zA-Z_-]{1,21}|vmi_[0-9a-zA-Z_-]{1,21})|(sfc:image:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})",
+              "description": "Image ID or resource path. A resource path can end in an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@v2). Without the suffix, a path uses the latest active version of the name.",
               "type": "string"
             }
           }

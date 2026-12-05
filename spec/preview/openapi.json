@@ -380,7 +380,7 @@
               },
               {
                 "$ref": "#/components/schemas/VersionedImageRef",
-                "description": "Machine image to boot from: an image ID, a resource path (follows the latest active version of the name), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@2`). Pins may launch a deprecated version; revoked versions never launch.\n\nRequired unless you set `instance_template`; overrides the template's image."
+                "description": "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).\n\nRequired unless you set `instance_template`; overrides the template's image."
               }
             ]
           },
@@ -902,7 +902,7 @@
                   },
                   {
                     "$ref": "#/components/schemas/UnixEpoch",
-                    "description": "Set when this version is deprecated: it no longer resolves by name and is hidden from default listings, but can still be launched by id."
+                    "description": "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin."
                   }
                 ]
               },
@@ -931,7 +931,7 @@
                 "$ref": "#/components/schemas/ImageUploadStatus"
               },
               "version": {
-                "description": "Version of this image within its name. Uploading an existing name creates the next version; each version is immutable. (`default` tolerates servers that predate the field: 0 = unreported.)",
+                "description": "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
                 "format": "int32",
                 "type": "integer"
               }
@@ -939,7 +939,8 @@
             "required": [
               "object",
               "upload_status",
-              "created_at"
+              "created_at",
+              "version"
             ],
             "type": "object"
           }
@@ -1026,7 +1027,7 @@
                 "$ref": "#/components/schemas/ImageUploadStatus"
               },
               "version": {
-                "description": "Version assigned to this upload within its name (1 for a new name, N+1 when the name already has versions). (`default` tolerates servers that predate the field: 0 = unreported.)",
+                "description": "Version assigned to this upload. Each upload to the same name gets the next version number.",
                 "format": "int32",
                 "type": "integer"
               }
@@ -1034,6 +1035,7 @@
             "required": [
               "object",
               "upload_status",
+              "version",
               "created_at"
             ],
             "type": "object"
@@ -1048,6 +1050,7 @@
           "failed",
           "revoked"
         ],
+        "example": "completed",
         "type": "string"
       },
       "ImagesCursor": {
@@ -1901,6 +1904,44 @@
           }
         ]
       },
+      "InstanceTemplateImage": {
+        "description": "The image an instance template uses, with its current state.",
+        "properties": {
+          "deprecated_at": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnixEpoch",
+                "description": "Time this version was deprecated."
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/ImageId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "upload_status": {
+            "$ref": "#/components/schemas/ImageUploadStatus",
+            "description": "The upload status of this image."
+          },
+          "version": {
+            "description": "Version of this image.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "upload_status",
+          "version"
+        ],
+        "type": "object"
+      },
       "InstanceTemplateInclude": {
         "const": "cloud_init_user_data",
         "default": "cloud_init_user_data",
@@ -1943,7 +1984,7 @@
                 ]
               },
               "image": {
-                "$ref": "#/components/schemas/ImageSummaryPreview",
+                "$ref": "#/components/schemas/InstanceTemplateImage",
                 "description": "Machine image to use when starting instances with this template."
               },
               "infiniband_partition": {
@@ -3122,6 +3163,12 @@
           },
           {
             "properties": {
+              "_preview_preemption_notice_seconds": {
+                "description": "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers, counted from when it is listed.",
+                "format": "u-int32",
+                "minimum": 0,
+                "type": "integer"
+              },
               "allocation_schedule": {
                 "$ref": "#/components/schemas/AllocationSchedule",
                 "description": "Allocation schedule of this pool. Add to the schedule by placing buy orders into this pool."
@@ -3165,7 +3212,8 @@
             "required": [
               "object",
               "allocation_schedule",
-              "created_at"
+              "created_at",
+              "_preview_preemption_notice_seconds"
             ],
             "type": "object"
           }
@@ -3339,7 +3387,7 @@
           },
           "image": {
             "$ref": "#/components/schemas/VersionedImageRef",
-            "description": "Image to launch the replacement instance from. Machine image to boot from: an image ID, a resource path (follows the latest active version of the name), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@2`). Pins may launch a deprecated version; revoked versions never launch."
+            "description": "Image to launch the replacement instance from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`)."
           },
           "name": {
             "oneOf": [
@@ -3794,7 +3842,7 @@
         "type": "string"
       },
       "VersionedImageRef": {
-        "description": "Image ID, or a resource path optionally pinned to one version with an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@2). Unpinned paths follow the latest active version of the name.",
+        "description": "Image ID or resource path. A resource path can end in an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@v2). Without the suffix, a path uses the latest active version of the name.",
         "type": "string"
       },
       "WorkspaceId": {
@@ -4166,7 +4214,7 @@
         "type": "object"
       },
       "v2.Limit": {
-        "description": "A ceiling on what your account can commit to or hold. Limits with the same `name` apply together: an account-wide row caps the total, and a row narrowed to one SKU caps that SKU within the total. Limits named `max_*` cap how many of a resource you hold at once, such as `max_instances`, and are always account-wide.",
+        "description": "A ceiling on what your account can commit to or hold. Limits with the same `name` apply together: an account-wide row caps the total, and a row narrowed to one SKU caps that SKU within the total. Limits named `max_*` cap how many of a resource you hold at once, such as `max_instances`, and are always account-wide. Limits named `*_per_instance` apply to each of your instances on its own, such as how much console output it stores, and report no usage.",
         "properties": {
           "name": {
             "description": "Which limit this is. The name determines the unit of `value` and `usage`.",
@@ -4188,14 +4236,14 @@
             "description": "Where this limit applies. `{}` means it applies account-wide; `{\"sku\": \"sku_...\"}` means orders on that one SKU."
           },
           "usage": {
-            "description": "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
+            "description": "How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.",
             "type": [
               "string",
               "null"
             ]
           },
           "value": {
-            "description": "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). `null` means unlimited.",
+            "description": "The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). `null` means unlimited.",
             "type": [
               "string",
               "null"
@@ -4795,6 +4843,15 @@
       "v2.PatchPoolRequest": {
         "description": "Update a pool. Omitted fields are left unchanged.",
         "properties": {
+          "_preview_preemption_notice_seconds": {
+            "description": "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers after it is listed, up to 1 hour. Omit to leave it unchanged.",
+            "format": "u-int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "name": {
             "oneOf": [
               {
@@ -5661,7 +5718,7 @@
             "style": "form"
           },
           {
-            "description": "Return every version of every image name. By default the list collapses to one entry per name — the highest active (completed, non-deprecated) version, falling back to the name's latest version when no active one exists. Public listings hide names whose every version is deprecated unless this is set.",
+            "description": "Return every version of every image name. By default, the list returns one entry per name: its latest active version. A name in your workspaces with no active version shows its highest version instead.",
             "in": "query",
             "name": "all_versions",
             "required": false,
@@ -5981,12 +6038,12 @@
         "operationId": "fetch_image",
         "parameters": [
           {
-            "description": "Image ID or resource path, optionally pinned with an @<version> suffix",
+            "description": "Image ID or resource path. A resource path can end in an @<version> suffix.",
             "in": "path",
             "name": "id",
             "required": true,
             "schema": {
-              "description": "Image ID, or a resource path optionally pinned to one version with an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@2). Unpinned paths follow the latest active version of the name.",
+              "description": "Image ID or resource path. A resource path can end in an @<version> suffix (e.g. sfc:image:sfcompute:public:ubuntu-22.04@v2). Without the suffix, a path uses the latest active version of the name.",
               "type": "string"
             }
           }
