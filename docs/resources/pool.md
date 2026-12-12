@@ -28,6 +28,7 @@ resource "sfcompute_pool" "train" {
 
 ### Optional
 
+- `_preview_preemption_notice_seconds` (Number) How long, in seconds, compute listed for sale from this pool stays unavailable to buyers after it is listed, up to your account's [`max_pool_preemption_notice_seconds`](/preview/limits#per-pool-limits) limit. Omit to use the default.
 - `name` (String) Unique name for this pool.
 - `tags` (Map of String) Optional metadata tags for this pool.
 - `workspace` (String) Workspace to create this pool in. If omitted, the provider's `workspace` is used.

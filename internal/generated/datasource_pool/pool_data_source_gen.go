@@ -36,6 +36,11 @@ func PoolDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Active deployments targeting this pool.",
 				MarkdownDescription: "Active deployments targeting this pool.",
 			},
+			"_preview_preemption_notice_seconds": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers, counted from when it is listed.",
+				MarkdownDescription: "How long, in seconds, compute listed for sale from this pool stays unavailable to buyers, counted from when it is listed.",
+			},
 			"_preview_procurements": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{

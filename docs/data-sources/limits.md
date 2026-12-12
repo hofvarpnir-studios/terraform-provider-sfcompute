@@ -35,5 +35,5 @@ Read-Only:
 
 - `name` (String) Which limit this is. The name determines the unit of `value` and `usage`.
 - `scope` (Map of String) Where this limit applies. `{}` means it applies account-wide; `{"sku": "sku_..."}` means orders on that one SKU.
-- `usage` (String) How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.
-- `value` (String) The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, or a count). `null` means unlimited.
+- `usage` (String) How much of `value` your account has used, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). Omitted when the limit doesn't track usage or usage hasn't been measured yet.
+- `value` (String) The ceiling, as a decimal string in the unit `name` implies (node hours, seconds, dollars, bytes, or a count). `null` means unlimited.
