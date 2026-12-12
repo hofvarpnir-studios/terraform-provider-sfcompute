@@ -132,9 +132,9 @@ var ResourceDefinitions = []runtime.ResourceDefinition{
 	{
 		Name:          "pool",
 		Schema:        resource_pool.PoolResourceSchema,
-		Create:        runtime.Operation{Method: "POST", Path: "/v2/pools", Body: []string{"name", "tags", "workspace"}},
+		Create:        runtime.Operation{Method: "POST", Path: "/v2/pools", Body: []string{"_preview_preemption_notice_seconds", "name", "tags", "workspace"}},
 		Read:          runtime.Operation{Method: "GET", Path: "/v2/pools/{id}", PathParams: []runtime.Param{{Name: "id", Attr: "id", Required: true}}},
-		Update:        &runtime.Operation{Method: "PATCH", Path: "/v2/pools/{id}", PathParams: []runtime.Param{{Name: "id", Attr: "id", Required: true}}, Body: []string{"name", "tags"}},
+		Update:        &runtime.Operation{Method: "PATCH", Path: "/v2/pools/{id}", PathParams: []runtime.Param{{Name: "id", Attr: "id", Required: true}}, Body: []string{"_preview_preemption_notice_seconds", "name", "tags"}},
 		Delete:        runtime.Operation{Method: "DELETE", Path: "/v2/pools/{id}", PathParams: []runtime.Param{{Name: "id", Attr: "id", Required: true}}},
 		BeforeDelete:  nil,
 		DeleteAccept:  nil,
@@ -213,7 +213,7 @@ var DataSourceDefinitions = []runtime.DataSourceDefinition{
 	{
 		Name:          "images",
 		Schema:        datasource_images.ImagesDataSourceSchema,
-		Read:          runtime.Operation{Method: "GET", Path: "/v2/images", Query: []runtime.Param{{Name: "workspace", Attr: "workspace"}, {Name: "id", Attr: "id", Array: true}, {Name: "limit", Attr: "limit"}, {Name: "starting_after", Attr: "starting_after"}, {Name: "ending_before", Attr: "ending_before"}}},
+		Read:          runtime.Operation{Method: "GET", Path: "/v2/images", Query: []runtime.Param{{Name: "workspace", Attr: "workspace"}, {Name: "id", Attr: "id", Array: true}, {Name: "all_versions", Attr: "all_versions"}, {Name: "limit", Attr: "limit"}, {Name: "starting_after", Attr: "starting_after"}, {Name: "ending_before", Attr: "ending_before"}}},
 		List:          true,
 		Paginate:      true,
 		WorkspaceAttr: "workspace",

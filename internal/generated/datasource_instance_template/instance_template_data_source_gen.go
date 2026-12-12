@@ -54,6 +54,11 @@ func InstanceTemplateDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"image": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"deprecated_at": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "Time this version was deprecated.",
+						MarkdownDescription: "Time this version was deprecated.",
+					},
 					"id": schema.StringAttribute{
 						Computed:            true,
 						Description:         "Accepts the canonical prefix below; additional legacy prefixes are aliased for read compatibility. Writes always emit the canonical form.",
@@ -61,6 +66,16 @@ func InstanceTemplateDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 					"name": schema.StringAttribute{
 						Computed: true,
+					},
+					"upload_status": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The upload status of this image.",
+						MarkdownDescription: "The upload status of this image.",
+					},
+					"version": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "Version of this image.",
+						MarkdownDescription: "Version of this image.",
 					},
 				},
 
