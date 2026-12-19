@@ -74,11 +74,8 @@ func InstanceResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"image": schema.StringAttribute{
 				Required:            true,
-				Description:         "A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.",
-				MarkdownDescription: "A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("(image_[0-9a-zA-Z_-]{1,21}|vmi_[0-9a-zA-Z_-]{1,21})|(sfc:image:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})"), ""),
-				},
+				Description:         "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).",
+				MarkdownDescription: "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).",
 			},
 			"managed_by": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{

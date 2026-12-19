@@ -47,7 +47,7 @@ output "ssh" {
 
 ### Required
 
-- `image` (String) A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.
+- `image` (String) Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).
 - `pool` (String) A resource path like 'sfc:pool:acme:prod:my-pool' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.
 - `sku` (String) SKU this instance will run on, as a `sku_`-prefixed id. The instance is pinned to the SKU's underlying hardware pool at create time — it will not land on any other SKU. See `GET /v2/skus` to enumerate the SKUs visible to your account.
 
