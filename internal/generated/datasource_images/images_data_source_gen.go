@@ -20,6 +20,12 @@ import (
 func ImagesDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"all_versions": schema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Return every version of every image name. By default, the list returns one entry per name: its latest active version. A name in your workspaces with no active version shows its highest version instead.",
+				MarkdownDescription: "Return every version of every image name. By default, the list returns one entry per name: its latest active version. A name in your workspaces with no active version shows its highest version instead.",
+			},
 			"cursor": schema.StringAttribute{
 				Computed: true,
 			},
@@ -30,6 +36,11 @@ func ImagesDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Unix timestamp.",
 							MarkdownDescription: "Unix timestamp.",
+						},
+						"deprecated_at": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.",
+							MarkdownDescription: "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.",
 						},
 						"id": schema.StringAttribute{
 							Computed:            true,
@@ -54,6 +65,11 @@ func ImagesDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"upload_status": schema.StringAttribute{
 							Computed: true,
+						},
+						"version": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
+							MarkdownDescription: "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
 						},
 						"workspace": schema.SingleNestedAttribute{
 							Attributes: map[string]schema.Attribute{
