@@ -47,7 +47,7 @@ output "ssh" {
 
 ### Required
 
-- `image` (String) A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.
+- `image` (String) Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).
 - `pool` (String) A resource path like 'sfc:pool:acme:prod:my-pool' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.
 - `sku` (String) SKU this instance will run on, as a `sku_`-prefixed id. The instance is pinned to the SKU's underlying hardware pool at create time — it will not land on any other SKU. See `GET /v2/skus` to enumerate the SKUs visible to your account.
 
@@ -61,6 +61,8 @@ Required when `_preview_enable_public_ipv4 = true`; forbidden otherwise.
 - `cloud_init_user_data` (String) Base64-encoded [cloud-init user data](https://cloudinit.readthedocs.io/en/latest/explanation/format/index.html). Maximum 64KB.
 - `name` (String)
 - `priority_level` (String) Instance priority. Omit to default to `normal`.
+- `private_ip` (String) Private IPv4 address for this instance within its subnet. Requires `subnet`. If omitted, an address is assigned from the subnet.
+- `subnet` (String) Optional subnet to place this instance in. The subnet may belong to any workspace you can read subnets in — it does not need to be the instance's workspace — but it must be in the same availability zone as the instance. If omitted, the instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs). Regardless of subnet, north-south traffic has no inbound open ports; only outbound traffic and its associated response traffic is allowed.
 - `tags` (Map of String) Optional metadata tags for this instance.
 
 ### Read-Only
@@ -71,12 +73,10 @@ Required when `_preview_enable_public_ipv4 = true`; forbidden otherwise.
 - `created_at` (Number) Unix timestamp.
 - `id` (String) A resource path like 'sfc:instance:acme:prod:my-instance' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.
 - `managed_by` (Attributes) Deployment or spot deployment managing this instance, if any. (see [below for nested schema](#nestedatt--managed_by))
-- `private_ip` (String) Private IPv4 address assigned to this instance within its subnet, if any.
 - `resource_path` (String) A resource path for a instance resource. Format: sfc:instance:<account>:<workspace>:<name>.
 - `state` (String) `awaiting_allocation` when waiting for compute allocation on its capacity, `running` once assigned and the physical machine is running (still takes time for the image to be downloaded and booted), `terminated` when stopped by the user or after running out of allocation, `failed` on hardware fault.
 
 Values are not exhaustive across API versions. Clients should tolerate new statuses.
-- `subnet` (String) Subnet this instance is placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).
 - `workspace` (Attributes) Workspace this instance belongs to. (see [below for nested schema](#nestedatt--workspace))
 
 <a id="nestedatt--managed_by"></a>

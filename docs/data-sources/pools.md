@@ -47,6 +47,7 @@ output "pool_names" {
 Read-Only:
 
 - `_preview_deployments` (Attributes List) Active deployments targeting this pool. (see [below for nested schema](#nestedatt--data--_preview_deployments))
+- `_preview_preemption_notice_seconds` (Number) Minimum warning, in seconds, before a filled sell order or a call stops this pool's instances.
 - `_preview_procurements` (Attributes List) Active procurements targeting this pool. (see [below for nested schema](#nestedatt--data--_preview_procurements))
 - `allocation_schedule` (Attributes) Allocation schedule of this pool. Add to the schedule by placing buy orders into this pool. (see [below for nested schema](#nestedatt--data--allocation_schedule))
 - `created_at` (Number) Unix timestamp.

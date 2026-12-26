@@ -42,8 +42,8 @@ func EventsDataSourceSchema(ctx context.Context) schema.Schema {
 							Attributes: map[string]schema.Attribute{
 								"id": schema.StringAttribute{
 									Computed:            true,
-									Description:         "The id of the token that performed the action.",
-									MarkdownDescription: "The id of the token that performed the action.",
+									Description:         "The id of the token that performed the action. Included only when your roles have `token:read` across the organization.",
+									MarkdownDescription: "The id of the token that performed the action. Included only when your roles have `token:read` across the organization.",
 								},
 								"type": schema.StringAttribute{
 									Computed:            true,

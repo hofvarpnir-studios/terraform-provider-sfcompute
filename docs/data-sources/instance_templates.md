@@ -56,5 +56,8 @@ Read-Only:
 
 Read-Only:
 
+- `deprecated_at` (Number) Time this version was deprecated.
 - `id` (String) Accepts the canonical prefix below; additional legacy prefixes are aliased for read compatibility. Writes always emit the canonical form.
 - `name` (String)
+- `upload_status` (String) The upload status of this image.
+- `version` (Number) Version of this image.

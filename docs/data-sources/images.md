@@ -17,6 +17,7 @@ Reads images from SF Compute (`GET /v2/images`). All pages are fetched unless `l
 
 ### Optional
 
+- `all_versions` (Boolean) Return every version of every image name. By default, the list returns one entry per name: its latest active version. A name in your workspaces with no active version shows its highest version instead.
 - `ending_before` (String) Cursor for backward pagination.
 - `id` (List of String) Filter by image ID (repeatable).
 - `limit` (Number) Maximum number of results to return (1-200, default 50).
@@ -35,12 +36,14 @@ Reads images from SF Compute (`GET /v2/images`). All pages are fetched unless `l
 Read-Only:
 
 - `created_at` (Number) Unix timestamp.
+- `deprecated_at` (Number) Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.
 - `id` (String) Accepts the canonical prefix below; additional legacy prefixes are aliased for read compatibility. Writes always emit the canonical form.
 - `is_public` (Boolean) Whether this is an sfc-provided public image.
 - `name` (String)
 - `resource_path` (String) A resource path for a image resource. Format: sfc:image:<account>:<workspace>:<name>.
 - `sha256` (String)
 - `upload_status` (String)
+- `version` (Number) Version of this image. Uploading to an existing name creates the next version. Each version is immutable.
 - `workspace` (Attributes) Workspace this image belongs to. (see [below for nested schema](#nestedatt--data--workspace))
 
 <a id="nestedatt--data--workspace"></a>
