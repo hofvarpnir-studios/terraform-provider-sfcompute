@@ -87,9 +87,13 @@ func InstanceTemplateResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "A resource path for a instance_template resource. Format: sfc:instance_template:<account>:<workspace>:<name>.",
 			},
 			"subnet": schema.StringAttribute{
+				Optional:            true,
 				Computed:            true,
-				Description:         "Subnet instances started with this template are placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).",
-				MarkdownDescription: "Subnet instances started with this template are placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).",
+				Description:         "Optional subnet to place instances started with this template in. The subnet may belong to any workspace you can read subnets in — it does not need to be the template's workspace — but it must be in the same availability zone as the SKU instances are launched on. If omitted, each instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs).",
+				MarkdownDescription: "Optional subnet to place instances started with this template in. The subnet may belong to any workspace you can read subnets in — it does not need to be the template's workspace — but it must be in the same availability zone as the SKU instances are launched on. If omitted, each instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs).",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("(snet_[0-9a-zA-Z_-]{1,21})|(sfc:subnet:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})"), ""),
+				},
 			},
 			"tags": schema.MapAttribute{
 				ElementType:         types.StringType,
