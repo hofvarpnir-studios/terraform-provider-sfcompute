@@ -48,7 +48,7 @@ Read-Only:
 
 Read-Only:
 
-- `id` (String) The id of the token that performed the action.
+- `id` (String) The id of the token that performed the action. Included only when your roles have `token:read` across the organization.
 - `type` (String) The kind of actor.
 
 

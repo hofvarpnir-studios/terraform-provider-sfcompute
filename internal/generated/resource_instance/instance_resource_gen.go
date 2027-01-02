@@ -74,11 +74,8 @@ func InstanceResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"image": schema.StringAttribute{
 				Required:            true,
-				Description:         "A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.",
-				MarkdownDescription: "A resource path like 'sfc:image:acme:prod:my-image' _or_ an ID. Resource paths are human-readable but not stable - they change when resources are renamed or moved. IDs are stable and permanent.",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("(image_[0-9a-zA-Z_-]{1,21}|vmi_[0-9a-zA-Z_-]{1,21})|(sfc:image:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})"), ""),
-				},
+				Description:         "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).",
+				MarkdownDescription: "Machine image to boot from: an image ID, a resource path (uses the latest active version), or a resource path pinned to one version with an `@<version>` suffix (e.g. `sfc:image:sfcompute:public:ubuntu-22.04@v2`).",
 			},
 			"managed_by": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -125,9 +122,10 @@ func InstanceResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"private_ip": schema.StringAttribute{
+				Optional:            true,
 				Computed:            true,
-				Description:         "Private IPv4 address assigned to this instance within its subnet, if any.",
-				MarkdownDescription: "Private IPv4 address assigned to this instance within its subnet, if any.",
+				Description:         "Private IPv4 address for this instance within its subnet. Requires `subnet`. If omitted, an address is assigned from the subnet.",
+				MarkdownDescription: "Private IPv4 address for this instance within its subnet. Requires `subnet`. If omitted, an address is assigned from the subnet.",
 			},
 			"resource_path": schema.StringAttribute{
 				Computed:            true,
@@ -148,9 +146,13 @@ func InstanceResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "`awaiting_allocation` when waiting for compute allocation on its capacity, `running` once assigned and the physical machine is running (still takes time for the image to be downloaded and booted), `terminated` when stopped by the user or after running out of allocation, `failed` on hardware fault.\n\nValues are not exhaustive across API versions. Clients should tolerate new statuses.",
 			},
 			"subnet": schema.StringAttribute{
+				Optional:            true,
 				Computed:            true,
-				Description:         "Subnet this instance is placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).",
-				MarkdownDescription: "Subnet this instance is placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).",
+				Description:         "Optional subnet to place this instance in. The subnet may belong to any workspace you can read subnets in — it does not need to be the instance's workspace — but it must be in the same availability zone as the instance. If omitted, the instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs). Regardless of subnet, north-south traffic has no inbound open ports; only outbound traffic and its associated response traffic is allowed.",
+				MarkdownDescription: "Optional subnet to place this instance in. The subnet may belong to any workspace you can read subnets in — it does not need to be the instance's workspace — but it must be in the same availability zone as the instance. If omitted, the instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs). Regardless of subnet, north-south traffic has no inbound open ports; only outbound traffic and its associated response traffic is allowed.",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("(snet_[0-9a-zA-Z_-]{1,21})|(sfc:subnet:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})"), ""),
+				},
 			},
 			"tags": schema.MapAttribute{
 				ElementType:         types.StringType,
