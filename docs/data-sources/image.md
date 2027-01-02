@@ -23,16 +23,18 @@ data "sfcompute_image" "ubuntu" {
 
 ### Required
 
-- `id` (String) Image ID or resource path
+- `id` (String) Image ID or resource path. A resource path can end in an @<version> suffix.
 
 ### Read-Only
 
 - `created_at` (Number) Unix timestamp.
+- `deprecated_at` (Number) Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.
 - `is_public` (Boolean) Whether this is an sfc-provided public image.
 - `name` (String)
 - `resource_path` (String) A resource path for a image resource. Format: sfc:image:<account>:<workspace>:<name>.
 - `sha256` (String)
 - `upload_status` (String)
+- `version` (Number) Version of this image. Uploading to an existing name creates the next version. Each version is immutable.
 - `workspace` (Attributes) Workspace this image belongs to. (see [below for nested schema](#nestedatt--workspace))
 
 <a id="nestedatt--workspace"></a>

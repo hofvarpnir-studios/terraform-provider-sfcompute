@@ -6,12 +6,6 @@ package datasource_image
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
-
-	"regexp"
-
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
 
@@ -23,13 +17,15 @@ func ImageDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Unix timestamp.",
 				MarkdownDescription: "Unix timestamp.",
 			},
+			"deprecated_at": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.",
+				MarkdownDescription: "Time this version was deprecated. A deprecated version launches only when you specify it exactly, by image ID or version pin.",
+			},
 			"id": schema.StringAttribute{
 				Required:            true,
-				Description:         "Image ID or resource path",
-				MarkdownDescription: "Image ID or resource path",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("(image_[0-9a-zA-Z_-]{1,21}|vmi_[0-9a-zA-Z_-]{1,21})|(sfc:image:[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+){2,2})"), ""),
-				},
+				Description:         "Image ID or resource path. A resource path can end in an @<version> suffix.",
+				MarkdownDescription: "Image ID or resource path. A resource path can end in an @<version> suffix.",
 			},
 			"is_public": schema.BoolAttribute{
 				Computed:            true,
@@ -49,6 +45,11 @@ func ImageDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"upload_status": schema.StringAttribute{
 				Computed: true,
+			},
+			"version": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
+				MarkdownDescription: "Version of this image. Uploading to an existing name creates the next version. Each version is immutable.",
 			},
 			"workspace": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{

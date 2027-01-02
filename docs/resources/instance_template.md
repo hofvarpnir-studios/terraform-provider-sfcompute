@@ -37,6 +37,7 @@ resource "sfcompute_instance_template" "worker" {
 - `firewall` (String) Firewall to apply to instances started with this template. Accepts name or ID. Required when `enable_public_ipv4` is true, and rejected when it is false.
 - `infiniband_partition` (String) InfiniBand partition for instances started with this template to join. Accepts an `ibpart_` id or a resource path. When an instance is launched from this template, the partition must belong to the pool's workspace and sit on the selected SKU's InfiniBand fabric. GPU clusters and spot deployments don't accept templates with a partition. Available to accounts enrolled in the InfiniBand preview.
 - `name` (String)
+- `subnet` (String) Optional subnet to place instances started with this template in. The subnet may belong to any workspace you can read subnets in — it does not need to be the template's workspace — but it must be in the same availability zone as the SKU instances are launched on. If omitted, each instance gets an ephemeral subnet (isolated, no east-west traffic with other VMs).
 - `tags` (Map of String) Metadata tags to attach to this instance template. Instances launched from it don't inherit these tags.
 - `workspace` (String) Workspace to create this template in. If omitted, the provider's `workspace` is used.
 
@@ -47,7 +48,6 @@ resource "sfcompute_instance_template" "worker" {
 - `id` (String) Accepts the canonical prefix below; additional legacy prefixes are aliased for read compatibility. Writes always emit the canonical form.
 - `owner` (String)
 - `resource_path` (String) A resource path for a instance_template resource. Format: sfc:instance_template:<account>:<workspace>:<name>.
-- `subnet` (String) Subnet instances started with this template are placed in, if any. Instances without a subnet use an ephemeral subnet (isolated, no east-west traffic with other VMs).
 - `workspace_id` (String)
 
 ## Import

@@ -6,6 +6,7 @@ package resource_pool
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -35,6 +36,15 @@ func PoolResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Active deployments targeting this pool.",
 				MarkdownDescription: "Active deployments targeting this pool.",
+			},
+			"_preview_preemption_notice_seconds": schema.Int64Attribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Minimum warning, in seconds, before a filled sell order or a call stops this pool's instances, up to your account's [`max_pool_preemption_notice_seconds`](/preview/limits#per-pool-limits) limit. Omit to use the default.",
+				MarkdownDescription: "Minimum warning, in seconds, before a filled sell order or a call stops this pool's instances, up to your account's [`max_pool_preemption_notice_seconds`](/preview/limits#per-pool-limits) limit. Omit to use the default.",
+				Validators: []validator.Int64{
+					int64validator.AtLeast(0),
+				},
 			},
 			"_preview_procurements": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{

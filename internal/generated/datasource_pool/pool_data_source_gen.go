@@ -36,6 +36,11 @@ func PoolDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Active deployments targeting this pool.",
 				MarkdownDescription: "Active deployments targeting this pool.",
 			},
+			"_preview_preemption_notice_seconds": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "Minimum warning, in seconds, before a filled sell order or a call stops this pool's instances.",
+				MarkdownDescription: "Minimum warning, in seconds, before a filled sell order or a call stops this pool's instances.",
+			},
 			"_preview_procurements": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
